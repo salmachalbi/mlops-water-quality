@@ -1,0 +1,101 @@
+# CI/CD (TP6) : installation -> entraînement -> tests pytest -> image Docker
+# Publication de l'image sur GHCR uniquement depuis develop.
+name: CI
+
+on:
+  push:
+    branches: [develop, "projet-*"]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: "3.10"
+
+jobs:
+  test:
+    name: Entraînement et tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Entraîner le modèle (porte de qualité F1)
+        run: python ci/entrainer_ci.py
+
+      - name: Tests pytest
+        run: python -m pytest tests -v
+
+      - name: Conserver le modèle entraîné
+        uses: actions/upload-artifact@v4
+        with:
+          name: model
+          path: api/model
+          retention-days: 7
+
+  docker:
+    name: Image Docker (build, test, publication GHCR)
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write          # nécessaire pour pousser sur ghcr.io avec GITHUB_TOKEN
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Récupérer le modèle entraîné par le job test
+        uses: actions/download-artifact@v4
+        with:
+          name: model
+          path: api/model
+
+      - name: Nom de l'image (GHCR exige des minuscules)
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - name: Construire l'image
+        run: |
+          docker build -f docker/Dockerfile \
+            -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+
+      - name: Tester le conteneur (/health et /predict)
+        run: |
+          docker run -d --name api-test -p 8000:8000 "$IMAGE:${{ github.sha }}"
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/health && break
+            sleep 2
+          done
+          curl -fs http://localhost:8000/health
+          curl -fs -X POST http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"ph":7,"Hardness":196,"Solids":20000,"Chloramines":7,"Sulfate":333,"Conductivity":420,"Organic_carbon":14,"Trihalomethanes":66,"Turbidity":4}'
+          docker rm -f api-test
+
+      - name: Connexion à GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publier l'image sur GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+        run: |
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
+          echo "Image publiee : $IMAGE:latest" >> "$GITHUB_STEP_SUMMARY"

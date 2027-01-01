@@ -6,3 +6,6 @@ mlruns/
 mlflow.db
 best_model.pkl
 .env
+.pytest_cache/
+reports/
+mlartifacts/
