@@ -18,10 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
@@ -41,7 +41,7 @@ jobs:
         run: python -m pytest tests -v
 
       - name: Conserver le modèle entraîné
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: model
           path: api/model
@@ -56,10 +56,10 @@ jobs:
       packages: write          # nécessaire pour pousser sur ghcr.io avec GITHUB_TOKEN
     steps:
       - name: Récupérer le code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Récupérer le modèle entraîné par le job test
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: model
           path: api/model
@@ -87,7 +87,7 @@ jobs:
 
       - name: Connexion à GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
