@@ -1,0 +1,16 @@
+# Adresse stable de l'API (TP7, bonus) : répartit le trafic entre les pods prêts
+apiVersion: v1
+kind: Service
+metadata:
+  name: water-api
+  labels:
+    app: water-api
+spec:
+  type: NodePort
+  selector:
+    app: water-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

@@ -1,0 +1,64 @@
+# Déploiement de l'API (TP7, bonus) : réplicas, sondes, ressources, mise à jour sans coupure
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: water-api
+  labels:
+    app: water-api
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: water-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0        # jamais moins de 3 pods prêts : pas de coupure
+      maxSurge: 1              # un pod de plus pendant la mise à jour
+  template:
+    metadata:
+      labels:
+        app: water-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/salmachalbi/mlops-water-quality:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: water-api-config
+          # Le pod ne reçoit du trafic qu'une fois le modèle chargé
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 3
+          # Redémarre le conteneur s'il ne répond plus
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 3
+          # Laisse le Service retirer le pod avant son arrêt (aucune requête perdue)
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+      # Si le paquet GHCR est privé : créer le secret ghcr-secret (voir docs/) et décommenter
+      # imagePullSecrets:
+      #   - name: ghcr-secret
