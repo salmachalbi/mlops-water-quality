@@ -24,3 +24,13 @@ def test_missing_value():
 def test_invalid_ph():
     r = client.post("/predict", json={**WATER, "ph": 20})
     assert r.status_code == 422
+
+def test_missing_field():
+    payload = {k: v for k, v in WATER.items() if k != "Hardness"}
+    r = client.post("/predict", json=payload)
+    assert r.status_code == 422
+
+def test_info():
+    r = client.get("/info")
+    assert r.status_code == 200
+    assert r.json()["model"] == "water-model"
