@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from typing import Optional
 import mlflow.sklearn
@@ -5,8 +6,14 @@ import pandas as pd
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="API Water Potability")
-model = mlflow.sklearn.load_model(str(Path(__file__).parent / "model"))
+# Configuration par variables d'environnement (Docker Compose, ConfigMap Kubernetes)
+MODEL_PATH = os.getenv("MODEL_PATH", str(Path(__file__).parent / "model"))
+APP_ENV = os.getenv("APP_ENV", "local")
+MODEL_NAME = os.getenv("MODEL_NAME", "water-model")
+APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
+
+app = FastAPI(title="API Water Potability", version=APP_VERSION)
+model = mlflow.sklearn.load_model(MODEL_PATH)
 
 class Water(BaseModel):
     ph: Optional[float] = Field(None, ge=0, le=14)
@@ -22,6 +29,13 @@ class Water(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/info")
+def info():
+    return {"model": MODEL_NAME,
+            "algorithm": type(model.steps[-1][1]).__name__,
+            "environment": APP_ENV,
+            "version": APP_VERSION}
 
 @app.post("/predict")
 def predict(water: Water):

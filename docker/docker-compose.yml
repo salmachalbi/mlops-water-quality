@@ -1,0 +1,51 @@
+# API + MLflow (TP5) : tout démarre en une commande depuis la racine du dépôt
+#   docker compose -f docker/docker-compose.yml up -d --build
+# API    : http://localhost:8000/docs
+# MLflow : http://localhost:5000
+
+name: water-quality
+
+services:
+  mlflow:
+    # Même image que l'API : elle contient déjà mlflow==3.18.2 (même version que l'entraînement).
+    # La 2e construction est instantanée grâce au cache Docker.
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: water-api:latest
+    container_name: water-mlflow
+    command: >
+      mlflow server
+      --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts
+      --allowed-hosts "localhost,localhost:5000,127.0.0.1:5000,mlflow,mlflow:5000"
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow-data:/mlflow          # runs et modèles conservés entre deux redémarrages
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:5000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..                    # racine du dépôt
+      dockerfile: docker/Dockerfile
+    image: water-api:latest
+    container_name: water-api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: docker
+      MODEL_NAME: water-model
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+
+volumes:
+  mlflow-data:
