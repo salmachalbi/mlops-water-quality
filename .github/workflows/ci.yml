@@ -1,4 +1,4 @@
-# CI/CD (TP6) : installation -> entraînement -> tests pytest -> image Docker
+# CI/CD  : installation -> entraînement -> tests pytest -> image Docker
 # Publication de l'image sur GHCR uniquement depuis develop.
 name: CI
 
