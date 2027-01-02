@@ -70,7 +70,7 @@ Mise en place :
 
 ---
 
-## 3. Kubernetes (TP7, bonus)
+## 3. Kubernetes
 
 | Fichier | Rôle |
 |---|---|
