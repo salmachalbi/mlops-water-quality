@@ -1,8 +1,8 @@
-# Guide : Docker, CI/CD et Kubernetes (parties 5, 6 et bonus)
+# Guide : Docker, CI/CD et Kubernetes 
 
 ---
 
-## 1. Docker (TP5)
+## 1. Docker 
 
 ### Fichiers
 | Fichier | Rôle |
@@ -32,17 +32,10 @@ $env:MLFLOW_TRACKING_URI = "http://localhost:5000"
 python ci\entrainer_ci.py
 ```
 
-### Points à savoir expliquer
-- **Ordre des couches** : `requirements.txt` est copié et installé avant le code ; modifier `app.py` ne réinstalle pas les dépendances (cache).
-- **`libgomp1`** : bibliothèque OpenMP requise par XGBoost, absente de l'image `slim`.
-- **Non root** : limite les dégâts si le conteneur est compromis.
-- **`0.0.0.0`** : uvicorn doit écouter toutes les interfaces, sinon l'API est injoignable depuis l'hôte.
-- **Volume** : sans `mlflow-data`, les runs MLflow disparaissent avec le conteneur.
-- **Nom de service** : dans le réseau compose, l'API joint MLflow via `http://mlflow:5000` (DNS interne).
 
 ---
 
-## 2. CI/CD (TP6)
+## 2. CI/CD 
 
 ### GitHub Actions – `.github/workflows/ci.yml`
 Déclencheurs : push sur `develop` et `projet-*`, pull request vers `develop`, lancement manuel.
@@ -74,15 +67,10 @@ Mise en place :
 3. Nouveau job *Multibranch Pipeline* (ou *Pipeline from SCM*) pointant sur le dépôt, script `Jenkinsfile`, cocher *GitHub hook trigger for GITScm polling*.
 4. GitHub → *Settings → Webhooks → Add webhook* : URL `http://<adresse-jenkins>/github-webhook/`, type `application/json`, événement *push*. Jenkins local : exposer le port avec `ngrok http 8080` et utiliser l'URL ngrok.
 
-### Scénario de démonstration (5 min)
-1. Modifier une ligne (ex. `APP_VERSION` dans `k8s/configmap.yaml` ou un message), commit `Projet : ...`, push sur `develop`.
-2. Onglet *Actions* : les jobs `test` puis `docker` passent au vert ; Jenkins démarre via le webhook.
-3. *Packages* : nouvelle image avec le SHA du commit.
-4. `docker pull` puis `docker run` de l'image publiée, appel à `/health` et `/predict`.
 
 ---
 
-## 3. Kubernetes (TP7, bonus)
+## 3. Kubernetes 
 
 | Fichier | Rôle |
 |---|---|
@@ -132,13 +120,4 @@ kubectl get events --sort-by=.lastTimestamp
 
 ---
 
-## 4. Questions possibles (révision pour les deux membres)
-- *Différence image / conteneur ?* L'image est le modèle figé (couches) ; le conteneur est une instance qui s'exécute.
-- *Pourquoi `.dockerignore` ?* Image plus légère, build plus rapide, pas de `venv`/`mlflow.db`/secrets dans l'image.
-- *Pourquoi le modèle est-il ré-entraîné dans la CI ?* Vérifier que le code d'entraînement fonctionne toujours et que la qualité reste au-dessus du seuil avant de publier l'image.
-- *Pourquoi ne publier que depuis `develop` ?* Les branches `projet-*` sont en cours ; seule la version intégrée est publiée.
-- *Comment GitHub Actions s'authentifie sur GHCR ?* `GITHUB_TOKEN` éphémère + permission `packages: write`.
-- *Rôle du webhook ?* GitHub prévient Jenkins à chaque push, sans interrogation périodique.
-- *Readiness vs liveness ?* Readiness : le pod reçoit-il du trafic ? Liveness : faut-il redémarrer le conteneur ?
-- *Comment la mise à jour est-elle sans coupure ?* `maxUnavailable: 0` : un nouveau pod doit être prêt avant qu'un ancien soit supprimé ; le Service n'envoie du trafic qu'aux pods prêts.
-- *Tags `latest` et SHA ?* `latest` = dernière version ; le SHA identifie exactement le commit et permet le retour arrière.
+
