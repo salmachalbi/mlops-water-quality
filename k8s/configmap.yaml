@@ -1,4 +1,4 @@
-# Configuration de l'API (TP7, bonus) : injectée en variables d'environnement
+# Configuration de l'API  : injectée en variables d'environnement
 apiVersion: v1
 kind: ConfigMap
 metadata:
