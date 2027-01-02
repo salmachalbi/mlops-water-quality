@@ -46,7 +46,7 @@ python -m pytest tests -v             # tests
 
 Documentation de l'API : http://localhost:8000/docs (`/health`, `/info`, `/predict`)
 
-## Docker (TP5)
+## Docker 
 Tout démarre en une commande (API + MLflow) :
 ```powershell
 docker compose -f docker/docker-compose.yml up -d --build
@@ -55,13 +55,13 @@ docker compose -f docker/docker-compose.yml up -d --build
 - MLflow : http://localhost:5000
 - Arrêt : `docker compose -f docker/docker-compose.yml down`
 
-## CI/CD (TP6)
+## CI/CD 
 - **GitHub Actions** (`.github/workflows/ci.yml`) : installation → entraînement (`ci/entrainer_ci.py`,
   porte de qualité F1 ≥ 0.40) → tests pytest → construction et test de l'image →
   publication sur **GHCR** (`ghcr.io/salmachalbi/mlops-water-quality`) à chaque push sur `develop`.
 - **Jenkins** (`Jenkinsfile`) : mêmes étapes, déclenché par webhook GitHub.
 
-## Kubernetes (TP7, bonus)
+## Kubernetes 
 ```powershell
 kubectl apply -f k8s/
 kubectl rollout status deployment/water-api
