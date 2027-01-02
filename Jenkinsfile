@@ -1,4 +1,4 @@
-// Pipeline Jenkins équivalent au workflow GitHub Actions (TP6)
+// Pipeline Jenkins équivalent au workflow GitHub Actions 
 // Déclenché par le webhook GitHub (Settings > Webhooks > http://<jenkins>/github-webhook/)
 // Prérequis Jenkins : plugins Git, GitHub, Pipeline, Docker disponible sur l'agent,
 // identifiant "ghcr-credentials" (Username with password : compte GitHub + jeton write:packages).
