@@ -1,4 +1,4 @@
-"""Entraînement dans la CI (TP6).
+"""Entraînement dans la CI 
 
 Ré-entraîne les trois essais de training/train_mlflow.py, les suit dans MLflow,
 retient le meilleur selon le F1, vérifie un seuil minimal de qualité puis
