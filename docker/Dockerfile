@@ -1,4 +1,4 @@
-# Image de l'API Water Potability (TP5)
+# Image de l'API Water Potability 
 # Construction depuis la racine du dépôt :
 #   docker build -f docker/Dockerfile -t water-api .
 
