@@ -1,4 +1,4 @@
-# Déploiement de l'API (TP7, bonus) : réplicas, sondes, ressources, mise à jour sans coupure
+# Déploiement de l'API  : réplicas, sondes, ressources, mise à jour sans coupure
 apiVersion: apps/v1
 kind: Deployment
 metadata:
