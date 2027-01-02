@@ -1,4 +1,4 @@
-# API + MLflow (TP5) : tout démarre en une commande depuis la racine du dépôt
+# API + MLflow : tout démarre en une commande depuis la racine du dépôt
 #   docker compose -f docker/docker-compose.yml up -d --build
 # API    : http://localhost:8000/docs
 # MLflow : http://localhost:5000
