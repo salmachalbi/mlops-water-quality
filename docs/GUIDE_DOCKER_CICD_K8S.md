@@ -32,13 +32,6 @@ $env:MLFLOW_TRACKING_URI = "http://localhost:5000"
 python ci\entrainer_ci.py
 ```
 
-### Points à savoir expliquer
-- **Ordre des couches** : `requirements.txt` est copié et installé avant le code ; modifier `app.py` ne réinstalle pas les dépendances (cache).
-- **`libgomp1`** : bibliothèque OpenMP requise par XGBoost, absente de l'image `slim`.
-- **Non root** : limite les dégâts si le conteneur est compromis.
-- **`0.0.0.0`** : uvicorn doit écouter toutes les interfaces, sinon l'API est injoignable depuis l'hôte.
-- **Volume** : sans `mlflow-data`, les runs MLflow disparaissent avec le conteneur.
-- **Nom de service** : dans le réseau compose, l'API joint MLflow via `http://mlflow:5000` (DNS interne).
 
 ---
 
